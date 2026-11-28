@@ -30,7 +30,7 @@ src/hooks/                client hooks (last term, AI status)
 
 ## Build progress
 - [x] 1. Data model and navigation
-- [ ] 2. Resource upload, viewer, text extraction
+- [x] 2. Resource upload, viewer, text extraction
 - [ ] 3. Chunking, embeddings, RAG chatbot
 - [ ] 4. Notes, flashcards, quizzes
 - [ ] 5. Grade tracker, tasks, timer, dashboard

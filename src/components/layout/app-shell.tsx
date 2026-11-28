@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, GraduationCap, Home, Layers, MessageCircle, Settings } from "lucide-react";
+import { CalendarDays, GraduationCap, Home, Layers, MessageCircle, Search, Settings } from "lucide-react";
 import { TermSwitcher } from "./term-switcher";
 import { ThemeToggle } from "./theme-toggle";
 import { useLastTerm } from "@/hooks/use-term";
@@ -20,11 +20,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col">
-      <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background/90 px-4 py-2 backdrop-blur">
-        <Link href="/" className="mr-auto text-lg font-bold tracking-tight">
+      <header className="sticky top-0 z-20 flex items-center gap-1 border-b border-border bg-background/90 px-4 py-2 backdrop-blur">
+        <Link href="/" className="mr-auto text-lg font-bold whitespace-nowrap tracking-tight">
           Study<span className="text-primary">Hub</span>
         </Link>
         <TermSwitcher />
+        <Link href="/search" aria-label="Search" className="rounded-lg p-2 hover:bg-muted">
+          <Search className="h-5 w-5" />
+        </Link>
         <ThemeToggle />
         <Link href="/settings" aria-label="Settings" className="rounded-lg p-2 hover:bg-muted">
           <Settings className="h-5 w-5" />
