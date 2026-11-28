@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StudyHub
 
-## Getting Started
+Mobile-first study app for grades 10-12 (Indonesian curriculum). Next.js App Router, TypeScript, Tailwind, shadcn-style components, IndexedDB (Dexie). No login: your data lives in your browser.
 
-First, run the development server:
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # optional: add ANTHROPIC_API_KEY to turn on AI
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without `ANTHROPIC_API_KEY`, everything works except AI features, which show an "Add your API key" notice.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy (Vercel, free)
+1. Import the GitHub repo at vercel.com/new.
+2. Add `ANTHROPIC_API_KEY` under Settings → Environment Variables (optional).
+3. Deploy.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Structure
+```
+src/app/                  routes (see docs/PLAN.md for the page list)
+src/app/api/              server routes, the only place the API key is read
+src/components/layout/    app shell, term switcher, theme toggle
+src/components/ui/        shadcn-style primitives
+src/lib/constants.ts      terms, subjects, colors, icons
+src/lib/db.ts             IndexedDB schema (all tables)
+src/hooks/                client hooks (last term, AI status)
+```
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Build progress
+- [x] 1. Data model and navigation
+- [ ] 2. Resource upload, viewer, text extraction
+- [ ] 3. Chunking, embeddings, RAG chatbot
+- [ ] 4. Notes, flashcards, quizzes
+- [ ] 5. Grade tracker, tasks, timer, dashboard
+- [ ] 6. PWA, offline, usage meter
