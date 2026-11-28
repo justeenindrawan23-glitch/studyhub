@@ -18,6 +18,9 @@ export function ResourceRow({ r, href, snippet, color, progress }: { r: Resource
         {r.status === "pending" && (
           <span className="mt-1 flex items-center gap-1 text-xs text-primary"><Loader2 className="h-3 w-3 animate-spin" /> {progress ?? "Reading text…"}</span>
         )}
+        {r.status === "extracted" && progress && (
+          <span className="mt-1 flex items-center gap-1 text-xs text-primary"><Loader2 className="h-3 w-3 animate-spin" /> {progress}</span>
+        )}
         {r.status === "failed" && (
           <span className="mt-1 flex items-center gap-1 text-xs text-red-600"><AlertTriangle className="h-3 w-3" /> Couldn&apos;t read text</span>
         )}

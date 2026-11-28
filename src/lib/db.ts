@@ -27,7 +27,7 @@ export interface Chat extends Base {
 export interface Message {
   id: string; chatId: string; createdAt: number; role: "user" | "assistant"; content: string;
   mode?: ChatMode; deep?: boolean; sourceChunkIds?: string[]; fromGeneralKnowledge?: boolean;
-  inputTokens?: number; outputTokens?: number; cachedTokens?: number; expandedFromId?: string;
+  inputTokens?: number; outputTokens?: number; cachedTokens?: number; expandedFromId?: string; fromCache?: boolean;
 }
 export interface AnswerCacheEntry {
   id: string; scope: string; mode: ChatMode; question: string;
