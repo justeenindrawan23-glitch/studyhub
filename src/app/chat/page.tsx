@@ -1,6 +1,9 @@
 import { ChatView } from "@/components/chat/chat-view";
+import { AiOff } from "@/components/ai-off";
+import { AI_FEATURES } from "@/lib/constants";
 
 export default function GlobalChatPage() {
+  if (!AI_FEATURES) return <AiOff />;
   return (
     <div className="space-y-3">
       <div>

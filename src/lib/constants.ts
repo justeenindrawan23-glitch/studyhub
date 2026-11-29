@@ -33,7 +33,14 @@ export const SUBJECTS: Subject[] = [
   { id: "research", name: "Project Research", color: "#a855f7", icon: Microscope },
 ];
 
-export const SECTIONS = [
+/**
+ * One switch for every AI feature (chat, summaries, token budget, AI search model).
+ * Off for now. To turn AI back on, set NEXT_PUBLIC_AI_FEATURES=on in Vercel
+ * (Settings > Environment Variables) and redeploy.
+ */
+export const AI_FEATURES = process.env.NEXT_PUBLIC_AI_FEATURES === "on";
+
+export const ALL_SECTIONS = [
   { id: "resources", label: "Resources", step: 2 },
   { id: "notes", label: "Notes", step: 4 },
   { id: "flashcards", label: "Flashcards", step: 4 },
@@ -41,7 +48,8 @@ export const SECTIONS = [
   { id: "tasks", label: "Tasks", step: 5 },
   { id: "chat", label: "Chat", step: 3 },
 ] as const;
-export type SectionId = (typeof SECTIONS)[number]["id"];
+export type SectionId = (typeof ALL_SECTIONS)[number]["id"];
+export const SECTIONS = ALL_SECTIONS.filter((s) => AI_FEATURES || s.id !== "chat");
 
 export const DEFAULT_TERM: TermId = "g10s1";
 

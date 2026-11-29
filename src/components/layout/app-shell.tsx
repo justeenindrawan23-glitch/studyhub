@@ -6,6 +6,7 @@ import { TermSwitcher } from "./term-switcher";
 import { ThemeToggle } from "./theme-toggle";
 import { useLastTerm } from "@/hooks/use-term";
 import { cn } from "@/lib/utils";
+import { AI_FEATURES } from "@/lib/constants";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -15,7 +16,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: `/t/${term}`, label: "Subjects", icon: GraduationCap, active: path.startsWith("/t/") },
     { href: "/review", label: "Review", icon: Layers, active: path.startsWith("/review") },
     { href: "/calendar", label: "Calendar", icon: CalendarDays, active: path.startsWith("/calendar") },
-    { href: "/chat", label: "Chat", icon: MessageCircle, active: path === "/chat" },
+    ...(AI_FEATURES ? [{ href: "/chat", label: "Chat", icon: MessageCircle, active: path === "/chat" }] : []),
   ];
 
   return (
@@ -37,7 +38,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main className="flex-1 px-4 pb-24 pt-4">{children}</main>
 
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
-        <ul className="mx-auto grid max-w-3xl grid-cols-5">
+        <ul className={`mx-auto grid max-w-3xl ${AI_FEATURES ? "grid-cols-5" : "grid-cols-4"}`}>
           {nav.map(({ href, label, icon: Icon, active }) => (
             <li key={label}>
               <Link
