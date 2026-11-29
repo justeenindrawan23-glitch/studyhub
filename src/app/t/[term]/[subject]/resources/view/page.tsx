@@ -6,7 +6,9 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { ChevronLeft, Download, ExternalLink, Pencil, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSubject } from "@/lib/constants";
-import { deleteResource, parseTags, processResource, updateResource } from "@/lib/resources";
+import { deleteResource, generateSummary, parseTags, processResource, updateResource } from "@/lib/resources";
+import { Markdown } from "@/components/markdown";
+import { useAiStatus } from "@/hooks/use-ai-status";
 import { youtubeId } from "@/lib/extract";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -37,6 +39,16 @@ function Viewer() {
   const [showText, setShowText] = useState(false);
   const [progress, setProgress] = useState<string>();
   const color = getSubject(subject)?.color;
+  const ai = useAiStatus();
+  const [sumBusy, setSumBusy] = useState(false);
+  const [sumErr, setSumErr] = useState<string>();
+  const [confirmRegen, setConfirmRegen] = useState(false);
+
+  async function summarize() {
+    setSumBusy(true); setSumErr(undefined); setConfirmRegen(false);
+    try { await generateSummary(id); } catch (e) { setSumErr(e instanceof Error ? e.message : "Failed"); }
+    finally { setSumBusy(false); }
+  }
 
   if (r === undefined) return null;
   if (r === null || !r) return <p className="text-sm text-muted-foreground">This resource was deleted. <Link className="underline" href={back}>Back</Link></p>;
@@ -96,16 +108,26 @@ function Viewer() {
         </a>
       )}
 
-      {/* Summary (generated once, saved) */}
+      {/* Summary (generated once, saved; only regenerated when you ask) */}
       <Card className="space-y-2">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <p className="font-semibold">Summary</p>
-          <Button size="sm" disabled style={color ? { backgroundColor: color } : undefined} className="text-white">
-            <Sparkles className="h-4 w-4" /> Generate summary
-          </Button>
+          {!r.summary ? (
+            <Button size="sm" disabled={!ai || sumBusy || r.status === "pending"} onClick={summarize} style={color ? { backgroundColor: color } : undefined} className="text-white">
+              <Sparkles className="h-4 w-4" /> {sumBusy ? "Writing…" : "Generate summary"}
+            </Button>
+          ) : confirmRegen ? (
+            <span className="flex gap-1">
+              <Button size="sm" variant="ghost" onClick={() => setConfirmRegen(false)}>Keep</Button>
+              <Button size="sm" variant="outline" onClick={summarize} disabled={sumBusy}>Regenerate</Button>
+            </span>
+          ) : (
+            <Button size="sm" variant="ghost" onClick={() => setConfirmRegen(true)} aria-label="Regenerate summary"><RefreshCw className="h-4 w-4" /></Button>
+          )}
         </div>
-        {r.summary ? <p className="text-sm whitespace-pre-wrap">{r.summary}</p> : <p className="text-sm text-muted-foreground">Summaries turn on with the AI chat in step 3.</p>}
-        <AiKeyNotice />
+        {r.summary ? <Markdown>{r.summary}</Markdown> : <p className="text-sm text-muted-foreground">Made once and saved, so it never costs tokens again.</p>}
+        {sumErr && <p className="text-sm text-red-600">{sumErr}</p>}
+        {ai === false && <AiKeyNotice />}
       </Card>
 
       {/* Extracted text */}

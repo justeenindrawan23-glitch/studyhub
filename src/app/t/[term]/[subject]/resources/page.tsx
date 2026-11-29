@@ -26,9 +26,9 @@ export default function ResourcesPage() {
     [term, subject],
   );
 
-  // Resume any extraction that was interrupted (e.g. the tab was closed).
+  // Finish any reading/indexing that was interrupted (e.g. the tab was closed). Each file is processed once.
   useEffect(() => {
-    items?.filter((r) => r.status === "pending").forEach((r) =>
+    items?.filter((r) => r.status === "pending" || r.status === "extracted").forEach((r) =>
       processResource(r.id, (m) => setProgress((p) => ({ ...p, [r.id]: m }))),
     );
   }, [items]);
