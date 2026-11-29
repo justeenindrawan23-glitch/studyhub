@@ -4,6 +4,7 @@ import { useTheme } from "next-themes";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AI_FEATURES } from "@/lib/constants";
 import { AiKeyNotice } from "@/components/ai-key-notice";
 import { UsageMeter } from "@/components/chat/usage-meter";
 import { useAiStatus } from "@/hooks/use-ai-status";
@@ -43,7 +44,7 @@ export default function SettingsPage() {
           ))}
         </div>
       </Card>
-      <Card className="space-y-3">
+      {AI_FEATURES && (<Card className="space-y-3">
         <p className="font-semibold">AI</p>
         <p className="text-sm text-muted-foreground">Status: {ai === null ? "checking…" : ai ? "connected" : "no API key"}</p>
         <AiKeyNotice />
@@ -58,7 +59,7 @@ export default function SettingsPage() {
           <Input type="password" value={passcode} onChange={(e) => setPasscode(e.target.value)} />
         </label>
         <Button size="sm" onClick={save}>{saved ? "Saved" : "Save"}</Button>
-      </Card>
+      </Card>)}
       <p className="text-xs text-muted-foreground">Backup and more usage details arrive in step 6.</p>
     </div>
   );

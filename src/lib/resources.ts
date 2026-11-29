@@ -4,6 +4,7 @@ import type { SubjectId, TermId } from "@/lib/constants";
 import { detectType, extractText, sha256, youtubeId } from "@/lib/extract";
 import { chunkText, estimateTokens } from "@/lib/chunk";
 import { embedPassages } from "@/lib/embed";
+import { AI_FEATURES } from "@/lib/constants";
 
 export interface ResourceMeta { termId: TermId; subjectId: SubjectId; title: string; chapter?: string; tags: string[] }
 
@@ -94,7 +95,7 @@ export async function processResource(id: string, onProgress?: (m: string) => vo
       await db.resources.update(id, { extractedText: text, status: "extracted", updatedAt: now() });
       r = (await db.resources.get(id))!;
     }
-    if (r.status === "extracted") await indexResource(r, onProgress);
+    if (r.status === "extracted") await indexResource(r, onProgress, AI_FEATURES);
   } catch (e) {
     console.error(e);
     const cur = await db.resources.get(id);
@@ -113,7 +114,7 @@ async function findTwin(r: Resource) {
     .first();
 }
 
-async function indexResource(r: Resource, onProgress?: (m: string) => void) {
+async function indexResource(r: Resource, onProgress?: (m: string) => void, embed = true) {
   const twin = await findTwin(r);
   if (twin?.status === "embedded") {
     const copied = await db.chunks.where("resourceId").equals(twin.id).toArray();
@@ -137,6 +138,7 @@ async function indexResource(r: Resource, onProgress?: (m: string) => void) {
     await db.chunks.where("resourceId").equals(r.id).delete();
     await db.chunks.bulkAdd(rows);
   });
+  if (!embed) return; // AI off: text and keyword search are ready; embeddings run later if AI is turned on
   onProgress?.(`Preparing ${rows.length} chunks for the AI`);
   const vectors = await embedPassages(rows.map((c) => c.text), (p) => onProgress?.(`Downloading AI search model ${Math.round(p)}%`));
   await db.transaction("rw", db.chunks, db.resources, async () => {

@@ -5,7 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
 import { ChevronLeft, Download, ExternalLink, Pencil, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import { db } from "@/lib/db";
-import { getSubject } from "@/lib/constants";
+import { getSubject, AI_FEATURES } from "@/lib/constants";
 import { deleteResource, generateSummary, parseTags, processResource, updateResource } from "@/lib/resources";
 import { Markdown } from "@/components/markdown";
 import { useAiStatus } from "@/hooks/use-ai-status";
@@ -109,7 +109,7 @@ function Viewer() {
       )}
 
       {/* Summary (generated once, saved; only regenerated when you ask) */}
-      <Card className="space-y-2">
+      {AI_FEATURES && (<Card className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <p className="font-semibold">Summary</p>
           {!r.summary ? (
@@ -128,7 +128,7 @@ function Viewer() {
         {r.summary ? <Markdown>{r.summary}</Markdown> : <p className="text-sm text-muted-foreground">Made once and saved, so it never costs tokens again.</p>}
         {sumErr && <p className="text-sm text-red-600">{sumErr}</p>}
         {ai === false && <AiKeyNotice />}
-      </Card>
+      </Card>)}
 
       {/* Extracted text */}
       <Card className="space-y-2">
